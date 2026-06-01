@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kit Decisor - Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            color: #1a1a1a;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* SEÇÃO TÍTULOS */
+        .section-header {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 24px;
+            margin-top: 40px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #2563eb;
+            display: inline-block;
+        }
+
+        /* CARDS */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .metric-card {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .metric-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            flex-shrink: 0;
+        }
+
+        .metric-card.sent .metric-icon {
+            background: #dbeafe;
+            color: #0c4a6e;
+        }
+
+        .metric-card.delivered .metric-icon {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .metric-card.apt .metric-icon {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .metric-card.interview .metric-icon {
+            background: #e9d5ff;
+            color: #6b21a8;
+        }
+
+        .metric-content {
+            flex: 1;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .metric-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+
+        .metric-sublabel {
+            font-size: 13px;
+            color: #999;
+        }
+
+        /* FUNIL */
+        .subsection-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 16px;
+            margin-top: 24px;
+        }
+
+        .funnel-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 40px;
+        }
+
+        .funnel-item {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        .funnel-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2563eb;
+            margin-bottom: 6px;
+        }
+
+        .funnel-label {
+            font-size: 12px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        /* GRÁFICOS */
+        .charts-section {
+            margin-bottom: 40px;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .chart-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+
+        .chart-subtitle {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 16px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 350px;
+            margin-bottom: 16px;
+        }
+
+        /* DISTRIBUIÇÃO */
+        .distribution-charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .distribution-chart-container {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .distribution-chart-wrapper {
+            position: relative;
+            height: 300px;
+            margin-bottom: 16px;
+        }
+
+        .distribution-chart-wrapper-horizontal {
+            position: relative;
+            height: 250px;
+            margin-bottom: 16px;
+        }
+
+        /* PIPELINE TABLE */
+        .pipeline-table-wrapper {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            overflow-x: auto;
+            margin-bottom: 24px;
+        }
+
+        .pipeline-table-wrapper table {
+            width: 100%;
+            font-size: 12px;
+        }
+
+        .pipeline-table-wrapper thead tr {
+            border-bottom: 2px solid #eee;
+        }
+
+        .pipeline-table-wrapper th {
+            text-align: left;
+            padding: 8px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .pipeline-table-wrapper td {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .pipeline-table-wrapper tbody tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        /* LEGENDA */
+        .legend {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 16px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+
+        @media (max-width: 768px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-wrapper {
+                height: 300px;
+            }
+
+            .distribution-charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .distribution-chart-wrapper,
+            .distribution-chart-wrapper-horizontal {
+                height: 250px;
+            }
+        }
+        /* BARRA DE PROGRESSÃO */
+        .progress-section {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            margin-bottom: 40px;
+        }
+        .progress-section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+        .progress-section-subtitle {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 20px;
+        }
+        .progress-row {
+            display: grid;
+            grid-template-columns: 170px 1fr 120px;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .progress-row:last-child { margin-bottom: 0; }
+        .progress-row-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #444;
+        }
+        .progress-track {
+            position: relative;
+            height: 22px;
+            background: #f1f5f9;
+            border-radius: 11px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 11px;
+            transition: width 0.6s ease;
+        }
+        .progress-value {
+            font-size: 13px;
+            color: #666;
+            text-align: right;
+            white-space: nowrap;
+        }
+        .progress-value b { color: #1a1a1a; font-size: 14px; }
+
+        /* CABEÇALHO DO FUNIL + FILTRO DE MÊS */
+        .funnel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 24px;
+            margin-bottom: 16px;
+        }
+        .funnel-header .subsection-title { margin: 0; }
+        .month-filter {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #666;
+        }
+        .month-filter select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #1a1a1a;
+            background: white;
+            cursor: pointer;
+        }
+
+        /* VARIAÇÃO % NO FUNIL */
+        .funnel-variation {
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .funnel-variation.up { color: #15803d; }
+        .funnel-variation.down { color: #dc2626; }
+        .funnel-variation.flat { color: #999; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <h1>Dashboard Kit Decisor</h1>
+            <p>Visão completa do processo de envio de kit e conformidade de SLA</p>
+        </div>
+
+        <!-- ===================== SEÇÃO 1: VISÃO GERAL ===================== -->
+        <div class="section-header">📊 Visão Geral</div>
+
+        <div class="metrics-grid" id="metricsContainer"></div>
+
+        <!-- BARRA DE PROGRESSÃO DO FUNIL -->
+        <div class="progress-section">
+            <div class="progress-section-title">Progressão do Funil</div>
+            <div class="progress-section-subtitle">Percentual de cada etapa em relação ao total do pipeline</div>
+            <div id="progressContainer"></div>
+        </div>
+
+        <div class="funnel-header">
+            <div class="subsection-title" id="funnelTitle">Funil do Pipeline</div>
+            <label class="month-filter">
+                <span>Mês:</span>
+                <select id="monthFilter"></select>
+            </label>
+        </div>
+        <div class="funnel-grid" id="funnelContainer"></div>
+
+        <!-- ===================== SEÇÃO 2: MENSAL ===================== -->
+        <div class="section-header">📈 Mensal</div>
+
+        <div class="charts-section">
+            <!-- GRÁFICO: ABERTURAS MENSAIS -->
+            <div class="chart-container">
+                <div class="chart-title">Aberturas Mensais - Kits Enviados, Entregues, Aptos e Entrevistas</div>
+                <div class="chart-subtitle">Dados de fevereiro a junho de 2026</div>
+                <div class="chart-wrapper">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+
+            <!-- GRÁFICO: SLA ENVIO KIT -->
+            <div class="chart-container">
+                <div class="chart-title">SLA Envio Kit - Dentro vs Fora do Prazo</div>
+                <div class="chart-subtitle">Limite: ≤ 2 dias após resposta do executivo</div>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #639922;"></div>
+                        <span>Dentro do SLA</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #E24B4A;"></div>
+                        <span>Fora do SLA</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #378ADD; width: 16px; height: 2px; border-radius: 1px;"></div>
+                        <span>% Conformidade</span>
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="slaEnvioChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== SEÇÃO 3: DETALHAMENTO ===================== -->
+        <div class="section-header">🔍 Detalhamento</div>
+
+        <!-- PIPELINE -->
+        <div class="pipeline-table-wrapper">
+            <div style="margin-bottom: 16px;">
+                <div class="chart-title">Pipeline Detalhado - Status e SLA</div>
+                <div class="chart-subtitle">Acompanhamento individual de cada cliente</div>
+            </div>
+            <table id="pipelineTable">
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th style="text-align: center;">Entrada</th>
+                        <th style="text-align: center;">SLA Envio Kit</th>
+                        <th style="text-align: center;">Apto Ent.</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <!-- DISTRIBUIÇÃO CHARTS -->
+        <div class="subsection-title">Distribuição</div>
+        <div class="distribution-charts-grid">
+            <!-- Chart 1: Distribuição por UF -->
+            <div class="distribution-chart-container">
+                <div class="chart-title">Distribuição por UF</div>
+                <div class="distribution-chart-wrapper">
+                    <canvas id="ufChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Chart 2: Tipo de Decisor -->
+            <div class="distribution-chart-container">
+                <div class="chart-title">Tipo de Decisor</div>
+                <div class="distribution-chart-wrapper">
+                    <canvas id="decisorChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Chart 3: Plataformas -->
+            <div class="distribution-chart-container" style="grid-column: 1 / -1;">
+                <div class="chart-title">Plataformas</div>
+                <div class="distribution-chart-wrapper-horizontal">
+                    <canvas id="platformChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        Chart.register(ChartDataLabels);
+
+        // Dados corretos da planilha (43 clientes)
+        const rawData = [
+            {name: "[NE] Saint Germain Brand", resposta: "2026-05-05", envio: "2026-05-19", entrega: "2026-05-22", apto: null, entrevista: null, disparo: "2026-05-04", uf: "SC", tipoDeciso: "Contratual", plataforma: "Outro"},
+            {name: "altocalcados", resposta: "2026-04-30", envio: "2026-05-19", entrega: "2026-05-21", apto: null, entrevista: null, disparo: "2026-04-30", uf: "SP", tipoDeciso: "Contratual", plataforma: "Shopify"},
+            {name: "[NE] - Calha Umida", resposta: "2026-04-30", envio: null, entrega: null, apto: null, entrevista: null, disparo: "2026-04-30", uf: "SC", tipoDeciso: "Operacional Logístico", plataforma: "Outro"},
+            {name: "[NE] - casadosdecants", resposta: "2026-04-24", envio: "2026-05-19", entrega: "2026-05-21", apto: null, entrevista: null, disparo: "2026-04-24", uf: "SP", tipoDeciso: "Contratual", plataforma: "Nuvemshop"},
+            {name: "[NE] - Ótica Isabela Dias", resposta: "2026-04-24", envio: "2026-05-19", entrega: "2026-05-21", apto: null, entrevista: null, disparo: "2026-04-24", uf: "SP", tipoDeciso: "Contratual", plataforma: "Próprio (desenvolvido pelo cliente)"},
+            {name: "[NE] - Futuraim", resposta: "2026-04-24", envio: "2026-05-19", entrega: "2026-05-22", apto: null, entrevista: null, disparo: "2026-04-24", uf: "SP", tipoDeciso: "Contratual", plataforma: "Próprio (desenvolvido pelo cliente)"},
+            {name: "[NE] - gobeche", resposta: "2026-04-16", envio: "2026-05-19", entrega: null, apto: null, entrevista: null, disparo: "2026-04-16", uf: "SP", tipoDeciso: "Contratual", plataforma: "MAGENTO"},
+            {name: "[NE] - richardamotocapas", resposta: "2026-04-10", envio: "2026-06-05", entrega: "2026-06-05", apto: null, entrevista: null, disparo: "2026-04-10", uf: "SC", tipoDeciso: "Contratual", plataforma: "Nuvemshop"},
+            {name: "[NE] - Ohana Store Loja", resposta: "2026-04-02", envio: "2026-05-19", entrega: "2026-05-26", apto: null, entrevista: null, disparo: "2026-04-02", uf: "MG", tipoDeciso: "Contratual", plataforma: "Bagy"},
+            {name: "[NE] - casa limpa", resposta: "2026-04-01", envio: "2026-04-23", entrega: "2026-04-23", apto: "2026-05-05", entrevista: "2026-05-05", disparo: "2026-04-01", uf: "SP", tipoDeciso: "Contratual", plataforma: "Loja Integrada"},
+            {name: "[NE] - Jesus Copy", resposta: "2026-03-11", envio: "2026-03-13", entrega: "2026-03-16", apto: "2026-04-02", entrevista: "2026-04-02", disparo: "2026-02-26", uf: "SP", tipoDeciso: "Contratual", plataforma: "Nuvemshop"},
+            {name: "Carmel Imports", resposta: "2026-02-11", envio: "2026-02-13", entrega: "2026-02-16", apto: null, entrevista: null, disparo: "2026-02-11", uf: "SP", tipoDeciso: "Contratual", plataforma: "Nuvemshop"},
+            {name: "Kroya Importadora", resposta: "2026-02-20", envio: "2026-02-28", entrega: "2026-02-28", apto: "2026-04-22", entrevista: "2026-04-22", disparo: "2026-02-20", uf: "SP", tipoDeciso: "Contratual", plataforma: "Próprio (desenvolvido pelo cliente)"},
+            {name: "[NE] - Sergio K", resposta: "2026-03-12", envio: "2026-03-17", entrega: "2026-03-17", apto: null, entrevista: null, disparo: "2026-03-12", uf: "SP", tipoDeciso: "Contratual", plataforma: "VTEX"},
+            {name: "[NE] - Tangle Teezer Brasil", resposta: "2026-03-17", envio: "2026-03-17", entrega: "2026-03-17", apto: null, entrevista: null, disparo: "2026-03-17", uf: "SP", tipoDeciso: "Contratual", plataforma: "VTEX"},
+            {name: "[NE] - saojorge", resposta: "2026-03-20", envio: "2026-03-25", entrega: "2026-03-25", apto: null, entrevista: null, disparo: "2026-03-20", uf: "SP", tipoDeciso: "Contratual", plataforma: "Linx/Corecommerce/Core Linx"},
+            {name: "[NE] - Bontrato", resposta: "2026-03-26", envio: "2026-03-31", entrega: "2026-03-31", apto: null, entrevista: null, disparo: "2026-03-26", uf: "SP", tipoDeciso: "Contratual", plataforma: "Próprio (desenvolvido pelo cliente)"},
+            {name: "[Referral | NS] Paris Essências", resposta: "2026-03-26", envio: "2026-03-31", entrega: "2026-03-31", apto: "2026-05-19", entrevista: "2026-05-19", disparo: "2026-03-26", uf: "SP", tipoDeciso: "Contratual", plataforma: "Nuvemshop"},
+            {name: "[NE] - Heatz Oficial", resposta: "2026-03-27", envio: "2026-03-31", entrega: "2026-03-31", apto: "2026-04-29", entrevista: "2026-04-29", disparo: "2026-03-27", uf: "SC", tipoDeciso: "Contratual", plataforma: "Nuvemshop"},
+            {name: "[NE] - basyc- Ação - Presentes", resposta: "2026-04-14", envio: "2026-05-19", entrega: "2026-05-20", apto: null, entrevista: null, disparo: "2026-04-14", uf: "SP", tipoDeciso: "Contratual", plataforma: "wBuy"},
+            {name: "[NE] - Use Dons / NordkCo", resposta: "2026-02-26", envio: "2026-02-28", entrega: "2026-02-28", apto: null, entrevista: null, disparo: "2026-02-26", uf: "SP", tipoDeciso: "Contratual", plataforma: "Nuvemshop"},
+            {name: "Editora Vida", resposta: "2026-02-12", envio: "2026-02-28", entrega: "2026-02-28", apto: "2026-05-12", entrevista: "2026-05-12", disparo: "2026-02-12", uf: "SP", tipoDeciso: "Contratual", plataforma: "Bizcommerce / Magento"},
+            {name: "Use Blessy", resposta: "2026-03-06", envio: "2026-03-31", entrega: "2026-03-31", apto: "2026-04-08", entrevista: "2026-04-08", disparo: "2026-03-06", uf: "SP", tipoDeciso: "Contratual", plataforma: "Shopify"},
+            {name: "[NE] - lojaplato", resposta: "2026-03-09", envio: "2026-03-31", entrega: "2026-03-31", apto: "2026-04-10", entrevista: "2026-04-10", disparo: "2026-03-09", uf: "MG", tipoDeciso: "Contratual", plataforma: "Bagy"},
+            {name: "Loja Braé", resposta: "2026-03-12", envio: null, entrega: null, apto: null, entrevista: null, disparo: "2026-03-12", uf: "SP", tipoDeciso: "Contratual", plataforma: "VTEX"},
+            {name: "Anatomic Gel", resposta: "2026-01-28", envio: "2026-02-13", entrega: "2026-02-16", apto: "2026-03-05", entrevista: "2026-03-05", disparo: "2026-01-28", uf: "SP", tipoDeciso: "Contratual", plataforma: "VTEX; Shoppub"},
+            {name: "Lojas Yogui", resposta: "2026-01-24", envio: "2026-02-13", entrega: "2026-02-16", apto: "2026-02-12", entrevista: "2026-02-12", disparo: "2026-01-24", uf: "MG", tipoDeciso: "Contratual", plataforma: "Shopify"},
+            {name: "Marpax", resposta: "2026-02-19", envio: "2026-03-02", entrega: "2026-03-05", apto: null, entrevista: null, disparo: "2026-02-19", uf: "SP", tipoDeciso: "Contratual", plataforma: "VNDA"},
+            {name: "Editora do Brasil", resposta: "2026-02-20", envio: "2026-03-02", entrega: "2026-03-04", apto: "2026-03-18", entrevista: "2026-03-18", disparo: "2026-02-20", uf: "SP", tipoDeciso: "Contratual", plataforma: "Bizcommerce / Magento"},
+            {name: "NuAncielo", resposta: "2026-02-19", envio: "2026-02-28", entrega: "2026-02-28", apto: null, entrevista: null, disparo: "2026-02-09", uf: "SP", tipoDeciso: "Contratual", plataforma: "Bagy"},
+            {name: "[NE] Sodimac", resposta: "2026-03-11", envio: "2026-05-19", entrega: null, apto: null, entrevista: null, disparo: "2026-03-11", uf: "SP", tipoDeciso: "Contratual", plataforma: "Outro"},
+            {name: "[NE] - Lvstore 28", resposta: "2026-05-12", envio: "2026-03-10", entrega: null, apto: null, entrevista: null, disparo: "2026-05-12", uf: "SP", tipoDeciso: "Contratual", plataforma: "Nuvemshop"},
+            {name: "[NE] - tudodebicho", resposta: "2026-05-14", envio: "2026-05-19", entrega: null, apto: null, entrevista: null, disparo: "2026-05-12", uf: "SP", tipoDeciso: "Contratual", plataforma: "VTEX"},
+            {name: "[NE] lojasdufins", resposta: "2026-05-14", envio: "2026-05-19", entrega: null, apto: null, entrevista: null, disparo: "2026-05-13", uf: "MG", tipoDeciso: "Contratual", plataforma: "Shopify"},
+            {name: "[NE] - koalamusic", resposta: "2026-05-20", envio: null, entrega: null, apto: null, entrevista: null, disparo: "2026-05-08", uf: "SC", tipoDeciso: "Operacional Logístico", plataforma: "Nuvemshop"},
+            {name: "[NE] - Lojas casa do Colono", resposta: "2026-05-25", envio: null, entrega: null, apto: null, entrevista: null, disparo: "2026-05-21", uf: "SC", tipoDeciso: "Operacional Logístico", plataforma: "VTEX"},
+            {name: "[NE] - [Referral | NS] Outside Co", resposta: "2026-05-25", envio: "2026-05-28", entrega: null, apto: null, entrevista: null, disparo: "2026-05-25", uf: "SP", tipoDeciso: "Operacional Logístico", plataforma: "Nuvemshop"},
+            {name: "[NE] - neobodynutrition", resposta: "2026-05-26", envio: "2026-05-28", entrega: null, apto: null, entrevista: null, disparo: "2026-05-26", uf: "SC", tipoDeciso: "Contratual", plataforma: "Nuvemshop"},
+            {name: "[NE] NOW Foods Brasil", resposta: "2026-05-26", envio: "2026-05-28", entrega: null, apto: null, entrevista: null, disparo: "2026-06-01", uf: "SC", tipoDeciso: "Contratual", plataforma: "Nuvemshop"},
+            {name: "[NE] - Eleve Suplementos - SC", resposta: "2026-05-27", envio: "2026-05-28", entrega: null, apto: null, entrevista: null, disparo: "2026-05-25", uf: "SP", tipoDeciso: "Contratual", plataforma: "Wake"},
+            {name: "Velocità", resposta: "2026-02-10", envio: "2026-02-28", entrega: "2026-02-28", apto: "2026-04-09", entrevista: null, disparo: "2026-02-10", uf: "SP", tipoDeciso: "Contratual", plataforma: "VNDA"},
+            {name: "Drink Lucia", resposta: "2026-01-07", envio: "2026-02-28", entrega: "2026-02-28", apto: "2026-05-11", entrevista: null, disparo: "2026-01-07", uf: "SP", tipoDeciso: "Contratual", plataforma: "Woocommerce"},
+            {name: "Casa Das Madrinhas", resposta: "2026-02-13", envio: "2026-02-28", entrega: "2026-02-28", apto: null, entrevista: "2026-02-24", disparo: "2026-02-13", uf: "SP", tipoDeciso: "Contratual", plataforma: "Nuvemshop"},
+        ];
+
+        function dias(d1, d2) {
+            if (!d1 || !d2) return null;
+            return Math.floor((new Date(d2) - new Date(d1)) / (1000 * 60 * 60 * 24));
+        }
+
+        // ============ UTILIDADES DE MÊS ============
+        const MESES_PT = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+        const MESES_PT_LONGO = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+        function mesKey(d) {
+            if (!d) return null;
+            const dt = new Date(d);
+            return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0');
+        }
+        function mesLabel(key) {
+            if (!key) return '';
+            const [y, m] = key.split('-');
+            return MESES_PT[parseInt(m, 10) - 1] + '/' + y.slice(2);
+        }
+        function mesLabelLongo(key) {
+            if (!key) return '';
+            const [y, m] = key.split('-');
+            return MESES_PT_LONGO[parseInt(m, 10) - 1] + ' de ' + y;
+        }
+
+        // ============ MÉTRICAS GERAIS (TOTAIS DO PIPELINE) ============
+        const totalClients = rawData.length;
+        const kitsEnviados  = rawData.filter(r => r.envio).length;        // Data_Envio_Kit
+        const kitsEntregues = rawData.filter(r => r.entrega).length;      // Data_Entrega_Kit
+        const aptos         = rawData.filter(r => r.apto).length;         // Flag_Apto_Entrevista
+        const entrevistas   = rawData.filter(r => r.entrevista).length;   // Data_Finalizacao_Entrevista
+
+        const pctEnviados    = totalClients > 0 ? Math.round((kitsEnviados / totalClients) * 100) : 0;
+        const pctEntregues   = kitsEnviados > 0 ? Math.round((kitsEntregues / kitsEnviados) * 100) : 0;
+        const pctAptos       = totalClients > 0 ? Math.round((aptos / totalClients) * 100) : 0;
+        const pctEntrevistas = aptos > 0 ? Math.round((entrevistas / aptos) * 100) : 0;
+
+        const metricsHTML = `
+            <div class="metric-card sent">
+                <div class="metric-icon">📦</div>
+                <div class="metric-content">
+                    <div class="metric-label">Kits Enviados</div>
+                    <div class="metric-value">${kitsEnviados}</div>
+                    <div class="metric-sublabel">${pctEnviados}% de ${totalClients} no pipeline</div>
+                </div>
+            </div>
+            <div class="metric-card delivered">
+                <div class="metric-icon">✓</div>
+                <div class="metric-content">
+                    <div class="metric-label">Kits Entregues</div>
+                    <div class="metric-value">${kitsEntregues}</div>
+                    <div class="metric-sublabel">${pctEntregues}% dos enviados</div>
+                </div>
+            </div>
+            <div class="metric-card apt">
+                <div class="metric-icon">👤</div>
+                <div class="metric-content">
+                    <div class="metric-label">Apto Entrevista</div>
+                    <div class="metric-value">${aptos}</div>
+                    <div class="metric-sublabel">${pctAptos}% do pipeline</div>
+                </div>
+            </div>
+            <div class="metric-card interview">
+                <div class="metric-icon">💬</div>
+                <div class="metric-content">
+                    <div class="metric-label">Entrevistas Realizadas</div>
+                    <div class="metric-value">${entrevistas}</div>
+                    <div class="metric-sublabel">${pctEntrevistas}% dos aptos</div>
+                </div>
+            </div>
+        `;
+        document.getElementById('metricsContainer').innerHTML = metricsHTML;
+
+        // ============ BARRA DE PROGRESSÃO ============
+        const progressStages = [
+            { label: 'Kits Enviados',          value: kitsEnviados,  color: '#1e3a8a' },
+            { label: 'Kits Entregues',         value: kitsEntregues, color: '#60a5fa' },
+            { label: 'Apto Entrevista',        value: aptos,         color: '#065f46' },
+            { label: 'Entrevistas Realizadas', value: entrevistas,   color: '#10b981' }
+        ];
+        document.getElementById('progressContainer').innerHTML = progressStages.map(s => {
+            const pct = totalClients > 0 ? Math.round((s.value / totalClients) * 100) : 0;
+            return `
+                <div class="progress-row">
+                    <div class="progress-row-label">${s.label}</div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width:${pct}%; background:${s.color};"></div>
+                    </div>
+                    <div class="progress-value"><b>${pct}%</b> · ${s.value}/${totalClients}</div>
+                </div>
+            `;
+        }).join('');
+
+        // ============ ESTATÍSTICAS POR MÊS (base do funil e dos gráficos) ============
+        const stats = {};
+        function addMes(key) {
+            if (!key) return;
+            if (!stats[key]) stats[key] = { enviados:0, entregues:0, aptos:0, entrevistas:0, envioOk:0, envioNok:0 };
+        }
+        rawData.forEach(r => {
+            [r.envio, r.entrega, r.apto, r.entrevista].forEach(d => addMes(mesKey(d)));
+        });
+        rawData.forEach(r => {
+            if (r.envio) {
+                const k = mesKey(r.envio);
+                stats[k].enviados++;
+                if (r.resposta && dias(r.resposta, r.envio) <= 2) stats[k].envioOk++;
+                else stats[k].envioNok++;
+            }
+            if (r.entrega)    stats[mesKey(r.entrega)].entregues++;
+            if (r.apto)       stats[mesKey(r.apto)].aptos++;
+            if (r.entrevista) stats[mesKey(r.entrevista)].entrevistas++;
+        });
+
+        // Ordem cronológica garantida (YYYY-MM)
+        const mesesOrdenados = Object.keys(stats).sort();
+        const mesesLabels = mesesOrdenados.map(mesLabel);
+
+        const chartData = {
+            enviados:    mesesOrdenados.map(m => stats[m].enviados),
+            entregues:   mesesOrdenados.map(m => stats[m].entregues),
+            aptos:       mesesOrdenados.map(m => stats[m].aptos),
+            entrevistas: mesesOrdenados.map(m => stats[m].entrevistas),
+            envioOk:     mesesOrdenados.map(m => stats[m].envioOk),
+            envioNok:    mesesOrdenados.map(m => stats[m].envioNok)
+        };
+        const pctConformidade = mesesOrdenados.map((m, i) => {
+            const total = chartData.envioOk[i] + chartData.envioNok[i];
+            return total > 0 ? Math.round((chartData.envioOk[i] / total) * 100) : 0;
+        });
+
+        // ============ FUNIL POR MÊS + FILTRO + VARIAÇÃO % ============
+        const funnelMetrics = [
+            { key: 'enviados',    label: 'Kit Enviado' },
+            { key: 'entregues',   label: 'Kit Entregue' },
+            { key: 'aptos',       label: 'Apto Entrevista' },
+            { key: 'entrevistas', label: 'Entrevistas Realizadas' }
+        ];
+
+        function variacaoHTML(atual, anterior) {
+            if (anterior === null || anterior === undefined) {
+                return `<div class="funnel-variation flat">— sem mês anterior</div>`;
+            }
+            if (anterior === 0) {
+                if (atual === 0) return `<div class="funnel-variation flat">→ 0% vs mês ant.</div>`;
+                return `<div class="funnel-variation up">▲ novo (+${atual}) vs mês ant.</div>`;
+            }
+            const delta = Math.round(((atual - anterior) / anterior) * 100);
+            if (delta > 0) return `<div class="funnel-variation up">▲ +${delta}% vs mês ant.</div>`;
+            if (delta < 0) return `<div class="funnel-variation down">▼ ${delta}% vs mês ant.</div>`;
+            return `<div class="funnel-variation flat">→ 0% vs mês ant.</div>`;
+        }
+
+        function renderFunnel(mesSel) {
+            const idx = mesesOrdenados.indexOf(mesSel);
+            const prevKey = idx > 0 ? mesesOrdenados[idx - 1] : null;
+            const cur = stats[mesSel];
+            const prev = prevKey ? stats[prevKey] : null;
+
+            document.getElementById('funnelTitle').textContent =
+                'Funil do Pipeline - ' + mesLabelLongo(mesSel);
+
+            document.getElementById('funnelContainer').innerHTML = funnelMetrics.map(fm => {
+                const atual = cur ? cur[fm.key] : 0;
+                const anterior = prev ? prev[fm.key] : null;
+                return `
+                    <div class="funnel-item">
+                        <div class="funnel-number">${atual}</div>
+                        <div class="funnel-label">${fm.label}</div>
+                        ${variacaoHTML(atual, anterior)}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Popular o filtro (mais recente primeiro)
+        const monthFilter = document.getElementById('monthFilter');
+        [...mesesOrdenados].reverse().forEach(k => {
+            const opt = document.createElement('option');
+            opt.value = k;
+            opt.textContent = mesLabelLongo(k);
+            monthFilter.appendChild(opt);
+        });
+        const mesPadrao = mesesOrdenados.includes('2026-05')
+            ? '2026-05'
+            : mesesOrdenados[mesesOrdenados.length - 1];
+        monthFilter.value = mesPadrao;
+        renderFunnel(mesPadrao);
+        monthFilter.addEventListener('change', e => renderFunnel(e.target.value));
+
+        // ============ GRÁFICO: ABERTURAS MENSAIS ============
+        new Chart(document.getElementById('monthlyChart'), {
+            type: 'bar',
+            data: {
+                labels: mesesLabels,
+                datasets: [
+                    { label: 'Kits Enviados',  data: chartData.enviados,    backgroundColor: '#1e3a8a' },
+                    { label: 'Kits Entregues', data: chartData.entregues,   backgroundColor: '#60a5fa' },
+                    { label: 'Aptos',          data: chartData.aptos,       backgroundColor: '#065f46' },
+                    { label: 'Entrevistas',    data: chartData.entrevistas, backgroundColor: '#10b981' }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: true, position: 'bottom' },
+                    datalabels: {
+                        font: { size: 11, weight: 'bold' },
+                        color: '#fff',
+                        anchor: 'center',
+                        align: 'center',
+                        formatter: (v) => v > 0 ? v : ''
+                    }
+                },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } }
+                }
+            }
+        });
+
+        // ============ GRÁFICO: SLA ENVIO KIT ============
+        // Um único rótulo por cor: verde (dentro), vermelho (fora) e azul na linha (% conformidade)
+        new Chart(document.getElementById('slaEnvioChart'), {
+            type: 'bar',
+            data: {
+                labels: mesesLabels,
+                datasets: [
+                    {
+                        type: 'bar', label: 'Dentro do SLA', data: chartData.envioOk,
+                        backgroundColor: '#639922', stack: 's1',
+                        datalabels: {
+                            color: '#fff', anchor: 'center', align: 'center',
+                            font: { size: 11, weight: 'bold' },
+                            formatter: v => v > 0 ? v : ''
+                        }
+                    },
+                    {
+                        type: 'bar', label: 'Fora do SLA', data: chartData.envioNok,
+                        backgroundColor: '#E24B4A', stack: 's1',
+                        datalabels: {
+                            color: '#fff', anchor: 'center', align: 'center',
+                            font: { size: 11, weight: 'bold' },
+                            formatter: v => v > 0 ? v : ''
+                        }
+                    },
+                    {
+                        type: 'line', label: '% Conformidade', data: pctConformidade,
+                        borderColor: '#378ADD', yAxisID: 'y2',
+                        pointBackgroundColor: '#378ADD', pointRadius: 5,
+                        pointBorderColor: '#fff', pointBorderWidth: 2,
+                        tension: 0.3, borderWidth: 2, borderDash: [4, 3], fill: false,
+                        datalabels: {
+                            color: '#378ADD', anchor: 'end', align: 'top', offset: 6,
+                            font: { size: 11, weight: 'bold' },
+                            backgroundColor: 'rgba(255,255,255,0.85)',
+                            borderRadius: 4,
+                            padding: { top: 2, bottom: 2, left: 4, right: 4 },
+                            formatter: v => v + '%'
+                        }
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: true, position: 'bottom' }
+                },
+                scales: {
+                    x: { stacked: true },
+                    y: { stacked: true, beginAtZero: true },
+                    y2: {
+                        type: 'linear', position: 'right', min: 0, max: 100,
+                        grid: { drawOnChartArea: false },
+                        ticks: { callback: v => v + '%' }
+                    }
+                }
+            }
+        });
+
+        // DISTRIBUIÇÃO UF
+
+        const ufStats = {};
+        rawData.forEach(r => {
+            if (!ufStats[r.uf]) ufStats[r.uf] = 0;
+            ufStats[r.uf]++;
+        });
+
+        const ufLabels = Object.keys(ufStats).sort((a, b) => ufStats[b] - ufStats[a]);
+        const ufValues = ufLabels.map(uf => ufStats[uf]);
+
+        new Chart(document.getElementById('ufChart'), {
+            type: 'bar',
+            data: {
+                labels: ufLabels,
+                datasets: [{
+                    label: 'Clientes',
+                    data: ufValues,
+                    backgroundColor: '#3b54b5'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    datalabels: {
+                        font: { size: 12, weight: 'bold' },
+                        color: '#fff',
+                        anchor: 'center',
+                        align: 'center',
+                        formatter: (v) => v
+                    }
+                },
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        // TIPO DE DECISOR
+        const decisorStats = {};
+        rawData.forEach(r => {
+            if (!decisorStats[r.tipoDeciso]) decisorStats[r.tipoDeciso] = 0;
+            decisorStats[r.tipoDeciso]++;
+        });
+
+        const decisorLabels = Object.keys(decisorStats);
+        const decisorValues = decisorLabels.map(d => decisorStats[d]);
+        const decisorColors = ['#3b54b5', '#10b981'];
+
+        new Chart(document.getElementById('decisorChart'), {
+            type: 'doughnut',
+            data: {
+                labels: decisorLabels,
+                datasets: [{
+                    data: decisorValues,
+                    backgroundColor: decisorColors,
+                    borderColor: '#fff',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: true, position: 'bottom' },
+                    datalabels: {
+                        font: { size: 12, weight: 'bold' },
+                        color: '#fff',
+                        formatter: (v) => v,
+                        anchor: 'center',
+                        align: 'center'
+                    }
+                }
+            }
+        });
+
+        // PLATAFORMAS
+        const platformStats = {};
+        rawData.forEach(r => {
+            if (!platformStats[r.plataforma]) platformStats[r.plataforma] = 0;
+            platformStats[r.plataforma]++;
+        });
+
+        const platformLabels = Object.keys(platformStats).sort((a, b) => platformStats[b] - platformStats[a]);
+        const platformValues = platformLabels.map(p => platformStats[p]);
+
+        new Chart(document.getElementById('platformChart'), {
+            type: 'bar',
+            data: {
+                labels: platformLabels,
+                datasets: [{
+                    label: 'Quantidade',
+                    data: platformValues,
+                    backgroundColor: '#3b54b5'
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    datalabels: {
+                        font: { size: 12, weight: 'bold' },
+                        color: '#333',
+                        anchor: 'end',
+                        align: 'right',
+                        offset: 5,
+                        formatter: (v) => v
+                    }
+                },
+                scales: {
+                    x: { beginAtZero: true }
+                }
+            }
+        });
+
+        // PIPELINE TABLE
+        const pipelineBody = rawData.map((r, i) => `
+            <tr>
+                <td style="text-align: left;">${r.name}</td>
+                <td style="text-align: center;">${r.disparo ? r.disparo.split('-')[2] + '/' + r.disparo.split('-')[1] : '-'}</td>
+                <td style="text-align: center;">
+                    ${r.envio && r.resposta ? dias(r.resposta, r.envio) + 'd' : '-'}
+                    ${r.envio && r.resposta && dias(r.resposta, r.envio) <= 2 ? ' ✓' : (r.envio ? ' ✗' : '')}
+                </td>
+                <td style="text-align: center;">${r.apto ? '✓' : '-'}</td>
+            </tr>
+        `).join('');
+        document.querySelector('#pipelineTable tbody').innerHTML = pipelineBody;
+    </script>
+</body>
+</html>
